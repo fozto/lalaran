@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F4E7D5" id="themeColor">
+<meta name="theme-color" content="#F7D800" id="themeColor">
 <meta name="color-scheme" content="light">
 <title>Waktunya Pulang — 2029</title>
 
@@ -16,7 +16,7 @@
   if (t !== 'light' && t !== 'dark') t = 'light';
   d.setAttribute('data-theme', t);
   var m = document.getElementById('themeColor');
-  if (m) m.setAttribute('content', t === 'dark' ? '#17120E' : '#F4E7D5');
+  if (m) m.setAttribute('content', t === 'dark' ? '#17120E' : '#F7D800');
 })();
 </script>
 
@@ -24,16 +24,16 @@
 /* ===== PALET: MODE CERAH ===== */
 :root {
   color-scheme: light;
-  --bg: #F4E7D5;
-  --surface: #FBF3DC;
-  --surface2: #EADBAE;
+  --bg: #F7D800;
+  --surface: #FFE84D;
+  --surface2: #EDC800;
   --text: #231B12;
-  --text2: #5C4934;
+  --text2: #4F3C20;
   --accent: #8E2420;      /* Accent Primary */
-  --accent2: #A6781F;     /* Accent */
-  --border: #D6C092;
-  --glow1: rgba(166,120,31,.22);
-  --glow2: rgba(142,36,32,.11);
+  --accent2: #7A5600;     /* Accent */
+  --border: #C4A400;
+  --glow1: rgba(255,255,255,.38);
+  --glow2: rgba(142,36,32,.10);
   --shadow: 0 6px 18px rgba(35,27,18,.09);
   --serif: Georgia, "Times New Roman", serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -230,10 +230,10 @@ h1 .dot { color: var(--accent); }
 }
 .pdf-name { font-size: 13px; font-weight: 700; letter-spacing: .3px; }
 
-/* ===== VIEWER (DESKTOP) ===== */
+/* ===== VIEWER PDF ===== */
 .viewer-section { display: none; padding: 6px 0 50px; }
 .viewer-section.show { display: block; animation: rise .45s ease both; }
-.viewer-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.viewer-header { position: sticky; top: 0; z-index: 5; background: var(--bg); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
 .viewer-title { font-family: var(--serif); font-size: 20px; }
 .viewer-actions { display: flex; gap: 8px; }
 .close-btn, .open-btn {
@@ -249,14 +249,29 @@ h1 .dot { color: var(--accent); }
   cursor: pointer;
   touch-action: manipulation;
 }
-.pdf-frame {
+.pdf-status {
+  display: none;
+  text-align: center;
+  color: var(--text2);
+  font-size: 13px;
+  line-height: 1.6;
+  padding: 30px 12px;
+}
+.pdf-pages { display: flex; flex-direction: column; gap: 10px; padding-top: 10px; }
+.pdf-page {
+  position: relative;
   width: 100%;
-  height: 75vh;
-  height: 75dvh;
-  min-height: 420px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  aspect-ratio: 1 / 1.414;
   background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.pdf-page canvas { display: block; width: 100%; height: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .pdf-page:not(.done) { animation: loadpulse 1s ease-in-out infinite alternate; }
+  @keyframes loadpulse { from { opacity: .55; } to { opacity: 1; } }
 }
 
 /* ===== SOSIAL ===== */
@@ -390,11 +405,12 @@ footer {
       <div class="viewer-header">
         <div class="viewer-title" id="viewerTitle">Dokumen Perjalanan</div>
         <div class="viewer-actions">
-          <a class="open-btn" id="openTab" target="_blank" rel="noopener">Buka di tab baru</a>
+          <a class="open-btn" id="openTab" download>Unduh</a>
           <button class="close-btn" id="closeBtn" type="button">✕ Tutup</button>
         </div>
       </div>
-      <iframe id="pdfFrame" class="pdf-frame" title="Dokumen perjalanan PDF" src="about:blank"></iframe>
+      <div id="pdfStatus" class="pdf-status" role="status" aria-live="polite"></div>
+      <div id="pdfPages" class="pdf-pages"></div>
     </section>
   </main>
 
@@ -441,7 +457,7 @@ footer {
       setTimeout(function () { root.classList.remove('theme-anim'); }, 500);
     }
     root.setAttribute('data-theme', t);
-    if (themeMeta) themeMeta.setAttribute('content', t === 'dark' ? '#17120E' : '#F4E7D5');
+    if (themeMeta) themeMeta.setAttribute('content', t === 'dark' ? '#17120E' : '#F7D800');
   }
 
   document.getElementById('themeBtn').addEventListener('click', function () {
@@ -546,15 +562,10 @@ footer {
 
   var list = document.getElementById('pdfButtons');
   var viewer = document.getElementById('viewer');
-  var frame = document.getElementById('pdfFrame');
+  var statusEl = document.getElementById('pdfStatus');
+  var pagesEl = document.getElementById('pdfPages');
   var openTab = document.getElementById('openTab');
   var viewerTitle = document.getElementById('viewerTitle');
-
-  // HP/tablet: PDF dibuka di tab baru (iframe PDF tidak andal di browser mobile)
-  function isMobile() {
-    return window.matchMedia('(pointer: coarse)').matches ||
-           window.matchMedia('(max-width: 760px)').matches;
-  }
 
   var frag = document.createDocumentFragment();
 
@@ -582,7 +593,6 @@ footer {
     a.appendChild(n);
 
     a.addEventListener('click', function (e) {
-      if (isMobile()) return;
       e.preventDefault();
       openPDF(doc, url, a);
     });
@@ -606,7 +616,67 @@ footer {
   }
 
 
-  /* ===== VIEWER (DESKTOP) ===== */
+  /* ===== VIEWER PDF DI HALAMAN (PDF.js, dimuat saat pertama dibutuhkan) ===== */
+  var PDFJS_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  var pdfjsPromise = null;
+
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (!pdfjsPromise) {
+      pdfjsPromise = new Promise(function (resolve, reject) {
+        var sc = document.createElement('script');
+        sc.src = PDFJS_BASE + 'pdf.min.js';
+        sc.onload = function () {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + 'pdf.worker.min.js';
+          resolve(window.pdfjsLib);
+        };
+        sc.onerror = function () { pdfjsPromise = null; reject(new Error('pdfjs')); };
+        document.head.appendChild(sc);
+      });
+    }
+    return pdfjsPromise;
+  }
+
+  var token = 0, currentPdf = null, observer = null;
+
+  function showStatus(msg) {
+    statusEl.textContent = msg;
+    statusEl.style.display = msg ? 'block' : 'none';
+  }
+
+  function cleanup() {
+    token++;
+    if (observer) { observer.disconnect(); observer = null; }
+    if (currentPdf) { try { currentPdf.destroy(); } catch (e) {} currentPdf = null; }
+    pagesEl.textContent = '';
+  }
+
+  // Gambar satu halaman ke kanvas hanya saat mendekati layar (hemat memori HP)
+  function renderPage(pdf, num, wrap, my) {
+    return pdf.getPage(num).then(function (page) {
+      if (my !== token) return;
+      var base = page.getViewport({ scale: 1 });
+      var cssW = wrap.clientWidth || pagesEl.clientWidth || 320;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var scale = (cssW / base.width) * dpr;
+      var vp = page.getViewport({ scale: scale });
+      var MAX = 5000000; // batas piksel per halaman
+      if (vp.width * vp.height > MAX) {
+        scale *= Math.sqrt(MAX / (vp.width * vp.height));
+        vp = page.getViewport({ scale: scale });
+      }
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.floor(vp.width);
+      canvas.height = Math.floor(vp.height);
+      wrap.style.aspectRatio = base.width + ' / ' + base.height;
+      return page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise.then(function () {
+        if (my !== token) return;
+        wrap.appendChild(canvas);
+        wrap.classList.add('done');
+      });
+    });
+  }
+
   function openPDF(doc, url, btn) {
     var all = list.querySelectorAll('.pdf-btn');
     for (var i = 0; i < all.length; i++) all[i].classList.remove('active');
@@ -614,16 +684,55 @@ footer {
 
     viewerTitle.textContent = 'Dokumen ' + doc.name;
     openTab.href = url;
-    frame.src = url;
+    openTab.setAttribute('download', doc.file);
+
+    cleanup();
+    var my = token;
+    showStatus('Memuat dokumen…');
     viewer.classList.add('show');
 
     setTimeout(function () {
       viewer.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
     }, 80);
+
+    loadPdfJs().then(function (lib) {
+      return lib.getDocument({ url: url }).promise;
+    }).then(function (pdf) {
+      if (my !== token) { pdf.destroy(); return; }
+      currentPdf = pdf;
+      showStatus('');
+
+      var io = null;
+      if ('IntersectionObserver' in window) {
+        io = observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (!en.isIntersecting) return;
+            io.unobserve(en.target);
+            renderPage(pdf, +en.target.getAttribute('data-page'), en.target, my).catch(function () {});
+          });
+        }, { rootMargin: '700px 0px' });
+      }
+
+      var chain = Promise.resolve();
+      for (var n = 1; n <= pdf.numPages; n++) {
+        (function (num) {
+          var wrap = document.createElement('div');
+          wrap.className = 'pdf-page';
+          wrap.setAttribute('data-page', num);
+          pagesEl.appendChild(wrap);
+          if (io) io.observe(wrap);
+          else chain = chain.then(function () { return renderPage(pdf, num, wrap, my); });
+        })(n);
+      }
+    }).catch(function () {
+      if (my !== token) return;
+      showStatus('Dokumen tidak bisa ditampilkan. Pastikan terhubung ke internet dan file PDF ada di folder yang sama, atau gunakan tombol Unduh.');
+    });
   }
 
   function closePDF() {
-    frame.src = 'about:blank';
+    cleanup();
+    showStatus('');
     viewer.classList.remove('show');
     var all = list.querySelectorAll('.pdf-btn');
     for (var i = 0; i < all.length; i++) all[i].classList.remove('active');
