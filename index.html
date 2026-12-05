@@ -164,7 +164,6 @@ h1 .dot { color: var(--accent); }
   line-height: 1.1;
 }
 .time-label { color: var(--text2); font-size: 9px; letter-spacing: 1px; margin-top: 8px; font-weight: 600; }
-.date-info { color: var(--text2); font-size: 10px; letter-spacing: 2px; margin-top: 24px; }
 
 .time-box.sec::after {
   content: "";
@@ -180,7 +179,7 @@ h1 .dot { color: var(--accent); }
   position: relative;
   margin: 34px auto 0;
   max-width: 560px;
-  padding: 34px 22px 22px;
+  padding: 40px 20px 26px;
   border: 1px solid var(--border);
   border-radius: 16px;
   background: linear-gradient(145deg, var(--surface), var(--surface2));
@@ -208,7 +207,7 @@ h1 .dot { color: var(--accent); }
   position: relative;
   font-family: var(--serif);
   font-style: italic;
-  font-size: clamp(17px, 4.8vw, 22px);
+  font-size: clamp(22px, 6.4vw, 30px);
   line-height: 1.6;
   color: var(--text);
 }
@@ -219,9 +218,9 @@ h1 .dot { color: var(--accent); }
   background: var(--accent2);
   opacity: .7;
 }
-.q-author { font-size: 13px; font-weight: 700; color: var(--accent); letter-spacing: .3px; line-height: 1.7; }
-.q-author .ar { font-family: "Amiri", "Traditional Arabic", "Noto Naskh Arabic", var(--serif); font-size: 19px; font-weight: 400; margin-inline-start: 6px; display: inline-block; vertical-align: middle; line-height: 1.4; }
-.q-source { font-size: 10.5px; color: var(--text2); letter-spacing: .4px; line-height: 1.6; }
+.q-author { font-size: 16px; font-weight: 700; color: var(--accent); letter-spacing: .3px; line-height: 1.7; }
+.q-author .ar { font-family: "Amiri", "Traditional Arabic", "Noto Naskh Arabic", var(--serif); font-size: 24px; font-weight: 400; margin-inline-start: 6px; display: inline-block; vertical-align: middle; line-height: 1.4; }
+.q-source { font-size: 12.5px; color: var(--text2); letter-spacing: .4px; line-height: 1.6; }
 
 /* ===== PESAN TELAT ===== */
 .late {
@@ -397,7 +396,6 @@ h1 .dot { color: var(--accent); }
   h1          { animation: rise .8s .22s ease both; }
   .subtitle   { animation: rise .8s .32s ease both; }
   .quote      { animation: rise .8s .4s ease both; }
-  .date-info  { animation: rise .8s .95s ease both; }
 
   .time-box { animation: rise .7s ease both; animation-delay: calc(.4s + var(--i) * .08s); }
   .time-box.sec::after { animation: pulse 1s ease-out infinite; }
@@ -460,7 +458,6 @@ h1 .dot { color: var(--accent); }
         <div class="time-box sec" style="--i:4"><div class="time-value" id="seconds">00</div><div class="time-label">DETIK</div></div>
       </div>
 
-      <div class="date-info" id="dateInfo">23 MARET 2027 &nbsp;·&nbsp; 17.46 WIB</div>
     </section>
 
     <section class="documents" id="documents">
@@ -545,7 +542,7 @@ h1 .dot { color: var(--accent); }
 
   /* ===== HITUNG MUNDUR (WIB = UTC+7) ===== */
   var WIB = 7 * 3600000;
-  var TARGET = Date.UTC(2026, 2, 23, 17, 46, 0); // 23 Maret 2026 17.46 WIB
+  var TARGET = Date.UTC(2027, 2, 23, 17, 46, 0); // 23 Maret 2027 17.46 WIB
 
   var els = {
     months: document.getElementById('months'),
@@ -580,10 +577,13 @@ h1 .dot { color: var(--accent); }
       d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds(), d.getUTCMilliseconds());
   }
 
-  /* ===== WAKTU HABIS: PESAN + GETAR ===== */
+  /* ===== WAKTU HABIS: PESAN + GETAR BERULANG ===== */
   var lateShown = false;
   var lateBox = document.getElementById('lateBox');
-  var VIBE = [400, 150, 400, 150, 900];
+  var VIBE = [400, 150, 400, 150, 900];   // satu rangkaian getar (total 2 detik)
+  var VIBE_TOTAL = 2000;
+  var VIBE_GAP = 3000;                    // jeda antar getar: 3 detik
+  var buzzTimer = null;
 
   function buzz() {
     try { return !!(navigator.vibrate && navigator.vibrate(VIBE)); } catch (e) { return false; }
@@ -593,23 +593,29 @@ h1 .dot { color: var(--accent); }
     void lateBox.offsetWidth;
     lateBox.classList.add('shake');
   }
+  // Getar berulang: tiap putaran = getar 2 detik + jeda 3 detik.
+  // Browser hanya mengizinkan getar setelah halaman disentuh; putaran tetap jalan
+  // dan mulai bergetar begitu pengguna menyentuh layar.
+  function buzzLoop() {
+    if (buzzTimer) return;
+    buzz(); shake();
+    buzzTimer = setTimeout(function () {
+      buzzTimer = null;
+      if (!document.hidden) buzzLoop();
+    }, VIBE_TOTAL + VIBE_GAP);
+  }
   function showLate() {
     if (lateShown) return;
     lateShown = true;
     document.getElementById('countdown').style.display = 'none';
     lateBox.hidden = false;
     lateBox.classList.add('show');
-    shake();
-    // Browser hanya mengizinkan getar setelah pengguna menyentuh halaman
-    if (!buzz()) {
-      var again = function () {
-        buzz(); shake();
-        ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) { document.removeEventListener(ev, again); });
-      };
-      ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) { document.addEventListener(ev, again, { once: true }); });
-    }
+    buzzLoop();
   }
   lateBox.addEventListener('click', function () { buzz(); shake(); });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && lateShown) buzzLoop();
+  });
 
   function tick() {
     var nowMs = Date.now() + WIB;
