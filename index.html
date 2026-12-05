@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FFE599" id="themeColor">
 <meta name="color-scheme" content="light">
-<title>Waktunya Kembali</title>
+<title>Waktu Kembali ke Pondok</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap&text=%D8%AD%D9%81%D8%B8%D9%87%20%D8%A7%D9%84%D9%84%D9%87%20%D8%AA%D8%B9%D8%A7%D9%84%D9%89" rel="stylesheet">
 
 <script>
 // Dijalankan sebelum render agar tidak berkedip saat ganti tema
@@ -126,8 +129,6 @@ header {
 
 /* ===== HERO ===== */
 .hero { text-align: center; padding: 56px 0 42px; }
-.house-icon { font-size: 36px; margin-bottom: 16px; color: var(--accent2); display: inline-block; }
-.eyebrow { font-size: 10px; letter-spacing: 4px; color: var(--accent2); margin-bottom: 16px; font-weight: 600; }
 h1 {
   font-family: var(--serif);
   font-size: clamp(36px, 10vw, 65px);
@@ -172,6 +173,78 @@ h1 .dot { color: var(--accent); }
   border: 1.5px solid var(--accent);
   opacity: 0;
   pointer-events: none;
+}
+
+/* ===== QUOTE ===== */
+.quote {
+  position: relative;
+  margin: 34px auto 0;
+  max-width: 560px;
+  padding: 34px 22px 22px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: linear-gradient(145deg, var(--surface), var(--surface2));
+  box-shadow: var(--shadow);
+  text-align: center;
+  overflow: hidden;
+}
+.quote::before {
+  content: "";
+  position: absolute; left: 50%; top: 0;
+  width: 64px; height: 3px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+}
+.quote-mark {
+  position: absolute; top: -6px; left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--serif);
+  font-size: 86px; line-height: 1;
+  color: var(--accent);
+  opacity: .2;
+  pointer-events: none;
+}
+.quote blockquote {
+  position: relative;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(17px, 4.8vw, 22px);
+  line-height: 1.6;
+  color: var(--text);
+}
+.quote figcaption { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.quote figcaption::before {
+  content: "";
+  width: 28px; height: 1px;
+  background: var(--accent2);
+  opacity: .7;
+}
+.q-author { font-size: 13px; font-weight: 700; color: var(--accent); letter-spacing: .3px; line-height: 1.7; }
+.q-author .ar { font-family: "Amiri", "Traditional Arabic", "Noto Naskh Arabic", var(--serif); font-size: 19px; font-weight: 400; margin-inline-start: 6px; display: inline-block; vertical-align: middle; line-height: 1.4; }
+.q-source { font-size: 10.5px; color: var(--text2); letter-spacing: .4px; line-height: 1.6; }
+
+/* ===== PESAN TELAT ===== */
+.late {
+  display: none;
+  margin-top: 34px;
+  padding: 30px 16px;
+  border: 2px solid var(--accent);
+  border-radius: 16px;
+  background: linear-gradient(145deg, var(--surface), var(--surface2));
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.late.show { display: block; }
+.late-title { font-family: var(--serif); font-size: clamp(30px, 9vw, 52px); font-weight: 600; color: var(--accent); line-height: 1.15; }
+.late-sub { color: var(--text2); font-size: 13px; margin-top: 10px; }
+@keyframes shake {
+  0%,100% { transform: translateX(0) rotate(0); }
+  10%,30%,50%,70%,90% { transform: translateX(-9px) rotate(-1.2deg); }
+  20%,40%,60%,80% { transform: translateX(9px) rotate(1.2deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .late.shake { animation: shake .8s ease both; }
 }
 
 /* ===== DOKUMEN ===== */
@@ -224,19 +297,28 @@ h1 .dot { color: var(--accent); }
 .viewer-section.show { display: block; animation: rise .45s ease both; }
 .viewer-header { position: sticky; top: 0; z-index: 5; background: var(--bg); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
 .viewer-title { font-family: var(--serif); font-size: 20px; }
-.viewer-actions { display: flex; gap: 8px; }
-.close-btn, .open-btn {
-  border: 1px solid var(--border);
-  color: var(--accent);
-  background: var(--surface);
-  padding: 10px 14px;
-  border-radius: 8px;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  touch-action: manipulation;
+.auto-bar {
+  position: absolute; left: 0; right: 0; bottom: -1px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent2), var(--accent));
+  transform-origin: left center;
+  transform: scaleX(1);
+  opacity: 0;
+  transition: opacity .3s ease;
+  pointer-events: none;
+}
+.auto-bar.run { opacity: 1; transform: scaleX(0); transition: transform 180s linear, opacity .3s ease; }
+
+/* Animasi menutup: dokumen terlipat ke bawah sambil memudar */
+.viewer-section.closing {
+  transform-origin: 50% 0;
+  animation: vclose .75s cubic-bezier(.65, 0, .35, 1) both;
+  pointer-events: none;
+}
+@keyframes vclose {
+  0%   { opacity: 1; transform: perspective(900px) rotateX(0) scale(1) translateY(0); filter: blur(0); }
+  60%  { opacity: .55; }
+  100% { opacity: 0; transform: perspective(900px) rotateX(-16deg) scale(.88) translateY(46px); filter: blur(8px); }
 }
 .pdf-status {
   display: none;
@@ -291,14 +373,6 @@ h1 .dot { color: var(--accent); }
   .social-container { animation: rise .8s ease both; }
 }
 
-footer {
-  border-top: 1px solid var(--border);
-  padding: 22px 0 30px;
-  text-align: center;
-  color: var(--text2);
-  font-size: 10px;
-  letter-spacing: 1px;
-}
 
 @media (hover: hover) {
   .time-box { transition: transform .25s ease, border-color .25s ease; }
@@ -320,10 +394,9 @@ footer {
   .glow.g1 { animation: drift1 22s ease-in-out infinite alternate; }
   .glow.g2 { animation: drift2 26s ease-in-out infinite alternate; }
 
-  .house-icon { animation: rise .8s ease both, float 4.5s ease-in-out 1s infinite; }
-  .eyebrow    { animation: rise .8s .12s ease both; }
   h1          { animation: rise .8s .22s ease both; }
   .subtitle   { animation: rise .8s .32s ease both; }
+  .quote      { animation: rise .8s .4s ease both; }
   .date-info  { animation: rise .8s .95s ease both; }
 
   .time-box { animation: rise .7s ease both; animation-delay: calc(.4s + var(--i) * .08s); }
@@ -362,12 +435,24 @@ footer {
 
   <main>
     <section class="hero">
-      <div class="house-icon">⌂</div>
-      <div class="eyebrow">A JOURNEY BACK HOME</div>
-      <h1>Waktunya Pulang<span class="dot">.</span></h1>
-      <p class="subtitle">hitung mundur waktu kembali ke kampung</p>
+      <h1>Waktu Kembali ke Pondok<span class="dot">.</span></h1>
+      <p class="subtitle">hitung mundur menuju hari kembali</p>
 
-      <div class="countdown" role="timer" aria-live="off">
+      <figure class="quote reveal-q">
+        <span class="quote-mark" aria-hidden="true">&ldquo;</span>
+        <blockquote>Kabeh wong sukses iku tepat waktu, tepat waktu teng pundi-pundi dade'no kemulyaan</blockquote>
+        <figcaption>
+          <span class="q-author">Syakhuna Muhammad Najih <span class="ar" lang="ar" dir="rtl">حفظه الله تعالى</span></span>
+          <span class="q-source">Disampaikan di acara Maulidiyah Pondok Pesantren Alanwar<br>1 malam Selasa, 9 Robi'ul Awal 1447 H</span>
+        </figcaption>
+      </figure>
+
+      <div class="late" id="lateBox" role="alert" hidden>
+        <div class="late-title">Kamu sudah telat!</div>
+        <div class="late-sub">Waktu kembali ke pondok sudah lewat.</div>
+      </div>
+
+      <div class="countdown" id="countdown" role="timer" aria-live="off">
         <div class="time-box" style="--i:0"><div class="time-value" id="months">00</div><div class="time-label">BULAN</div></div>
         <div class="time-box" style="--i:1"><div class="time-value" id="days">00</div><div class="time-label">HARI</div></div>
         <div class="time-box" style="--i:2"><div class="time-value" id="hours">00</div><div class="time-label">JAM</div></div>
@@ -375,10 +460,10 @@ footer {
         <div class="time-box sec" style="--i:4"><div class="time-value" id="seconds">00</div><div class="time-label">DETIK</div></div>
       </div>
 
-      <div class="date-info">01 JANUARI 2029 &nbsp;·&nbsp; 18.00 WIB</div>
+      <div class="date-info" id="dateInfo">23 MARET 2027 &nbsp;·&nbsp; 17.46 WIB</div>
     </section>
 
-    <section class="documents">
+    <section class="documents" id="documents">
       <div class="section-heading">
         <h2>Arsip Perjalanan</h2>
         <p>Pilih hari untuk melihat dokumen perjalanan.</p>
@@ -390,10 +475,7 @@ footer {
     <section class="viewer-section" id="viewer">
       <div class="viewer-header">
         <div class="viewer-title" id="viewerTitle">Dokumen Perjalanan</div>
-        <div class="viewer-actions">
-          <a class="open-btn" id="openTab" download>Unduh</a>
-          <button class="close-btn" id="closeBtn" type="button">✕ Tutup</button>
-        </div>
+        <div class="auto-bar" id="autoBar" aria-hidden="true"></div>
       </div>
       <div id="pdfStatus" class="pdf-status" role="status" aria-live="polite"></div>
       <div id="pdfPages" class="pdf-pages"></div>
@@ -431,8 +513,6 @@ footer {
     </div>
   </div>
 
-  <footer>MADE WITH LOVE · THE JOURNEY HOME · 2029</footer>
-
 </div>
 
 <script>
@@ -465,7 +545,7 @@ footer {
 
   /* ===== HITUNG MUNDUR (WIB = UTC+7) ===== */
   var WIB = 7 * 3600000;
-  var TARGET = Date.UTC(2029, 0, 1, 18, 0, 0); // 1 Jan 2029 18.00 WIB
+  var TARGET = Date.UTC(2026, 2, 23, 17, 46, 0); // 23 Maret 2026 17.46 WIB
 
   var els = {
     months: document.getElementById('months'),
@@ -500,11 +580,42 @@ footer {
       d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds(), d.getUTCMilliseconds());
   }
 
+  /* ===== WAKTU HABIS: PESAN + GETAR ===== */
+  var lateShown = false;
+  var lateBox = document.getElementById('lateBox');
+  var VIBE = [400, 150, 400, 150, 900];
+
+  function buzz() {
+    try { return !!(navigator.vibrate && navigator.vibrate(VIBE)); } catch (e) { return false; }
+  }
+  function shake() {
+    lateBox.classList.remove('shake');
+    void lateBox.offsetWidth;
+    lateBox.classList.add('shake');
+  }
+  function showLate() {
+    if (lateShown) return;
+    lateShown = true;
+    document.getElementById('countdown').style.display = 'none';
+    lateBox.hidden = false;
+    lateBox.classList.add('show');
+    shake();
+    // Browser hanya mengizinkan getar setelah pengguna menyentuh halaman
+    if (!buzz()) {
+      var again = function () {
+        buzz(); shake();
+        ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) { document.removeEventListener(ev, again); });
+      };
+      ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) { document.addEventListener(ev, again, { once: true }); });
+    }
+  }
+  lateBox.addEventListener('click', function () { buzz(); shake(); });
+
   function tick() {
     var nowMs = Date.now() + WIB;
 
     if (nowMs >= TARGET) {
-      set('months', 0); set('days', 0); set('hours', 0); set('minutes', 0); set('seconds', 0);
+      showLate();
       return false;
     }
 
@@ -555,7 +666,7 @@ footer {
   var viewer = document.getElementById('viewer');
   var statusEl = document.getElementById('pdfStatus');
   var pagesEl = document.getElementById('pdfPages');
-  var openTab = document.getElementById('openTab');
+  var autoBar = document.getElementById('autoBar');
   var viewerTitle = document.getElementById('viewerTitle');
 
   var frag = document.createDocumentFragment();
@@ -626,7 +737,34 @@ footer {
     return pdfjsPromise;
   }
 
-  var token = 0, currentPdf = null, observer = null;
+  var token = 0, currentPdf = null, observer = null, lastObs = null;
+
+  /* ===== TUTUP OTOMATIS: 3 menit setelah pembaca tiba di halaman terakhir ===== */
+  var AUTO_MS = 180000, autoTimer = null;
+
+  function stopAuto() {
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+    autoBar.classList.remove('run');
+  }
+  function startAuto() {
+    if (autoTimer) return;
+    var my = token;
+    autoBar.classList.add('run');
+    autoTimer = setTimeout(function () {
+      autoTimer = null;
+      if (my === token) autoClose();
+    }, AUTO_MS);
+  }
+  function autoClose() {
+    var my = token;
+    if (reduceMotion) { finishClose(); return; }
+    viewer.classList.add('closing');
+    setTimeout(function () { if (my === token) finishClose(); }, 760);
+  }
+  function finishClose() {
+    closePDF();
+    list.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+  }
 
   function showStatus(msg) {
     statusEl.textContent = msg;
@@ -635,6 +773,8 @@ footer {
 
   function cleanup() {
     token++;
+    stopAuto();
+    if (lastObs) { lastObs.disconnect(); lastObs = null; }
     if (observer) { observer.disconnect(); observer = null; }
     if (currentPdf) { try { currentPdf.destroy(); } catch (e) {} currentPdf = null; }
     pagesEl.textContent = '';
@@ -671,8 +811,7 @@ footer {
     btn.classList.add('active');
 
     viewerTitle.textContent = 'Dokumen ' + doc.name;
-    openTab.href = url;
-    openTab.setAttribute('download', doc.file);
+    viewer.classList.remove('closing');
 
     cleanup();
     var my = token;
@@ -710,23 +849,30 @@ footer {
           pagesEl.appendChild(wrap);
           if (io) io.observe(wrap);
           else chain = chain.then(function () { return renderPage(pdf, num, wrap, my); });
+          if (num === pdf.numPages && 'IntersectionObserver' in window) {
+            lastObs = new IntersectionObserver(function (entries) {
+              entries.forEach(function (en) {
+                if (en.isIntersecting) startAuto(); else stopAuto();
+              });
+            }, { threshold: 0.35 });
+            lastObs.observe(wrap);
+          }
         })(n);
       }
     }).catch(function () {
       if (my !== token) return;
-      showStatus('Dokumen tidak bisa ditampilkan. Pastikan terhubung ke internet dan file PDF ada di folder yang sama, atau gunakan tombol Unduh.');
+      showStatus('Dokumen tidak bisa ditampilkan. Pastikan terhubung ke internet dan file PDF ada di folder yang sama, dan coba lagi.');
     });
   }
 
   function closePDF() {
     cleanup();
     showStatus('');
-    viewer.classList.remove('show');
+    viewer.classList.remove('show', 'closing');
     var all = list.querySelectorAll('.pdf-btn');
     for (var i = 0; i < all.length; i++) all[i].classList.remove('active');
   }
 
-  document.getElementById('closeBtn').addEventListener('click', closePDF);
 })();
 </script>
 
