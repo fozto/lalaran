@@ -219,7 +219,7 @@ h1 .dot { color: var(--accent); }
   opacity: .7;
 }
 .q-author { font-size: 16px; font-weight: 700; color: var(--accent); letter-spacing: .3px; line-height: 1.7; }
-.q-author .ar { font-family: "Amiri", "Traditional Arabic", "Noto Naskh Arabic", var(--serif); font-size: 24px; font-weight: 400; margin-inline-start: 6px; display: inline-block; vertical-align: middle; line-height: 1.4; }
+.q-author .ar { font-family: "Amiri", "Traditional Arabic", "Noto Naskh Arabic", var(--serif); font-size: 19px; font-weight: 400; margin-inline-start: 6px; display: inline-block; vertical-align: middle; line-height: 1.4; }
 .q-source { font-size: 12.5px; color: var(--text2); letter-spacing: .4px; line-height: 1.6; }
 
 /* ===== PESAN TELAT ===== */
@@ -422,7 +422,7 @@ h1 .dot { color: var(--accent); }
 <div class="container">
 
   <header>
-    <div class="logo">THE HOMECOMING PROJECT</div>
+    <div class="logo">LALARAN ALFIYAH HARIAN</div>
     <div class="head-right">
       <button class="theme-btn" id="themeBtn" type="button" aria-label="Ganti mode cerah/gelap">
         <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -441,7 +441,7 @@ h1 .dot { color: var(--accent); }
         <blockquote>Kabeh wong sukses iku tepat waktu, tepat waktu teng pundi-pundi dade'no kemulyaan</blockquote>
         <figcaption>
           <span class="q-author">Syakhuna Muhammad Najih <span class="ar" lang="ar" dir="rtl">حفظه الله تعالى</span></span>
-          <span class="q-source">Disampaikan di acara Maulidiyah Pondok Pesantren Alanwar<br>1 malam Selasa, 9 Robi'ul Awal 1447 H</span>
+          <span class="q-source">Disampaikan di acara Maulidiyah Pondok Pesantren Al-Anwar&nbsp;1<br>Malam Selasa, 9 Robi'ul Awal 1447 H</span>
         </figcaption>
       </figure>
 
@@ -462,8 +462,8 @@ h1 .dot { color: var(--accent); }
 
     <section class="documents" id="documents">
       <div class="section-heading">
-        <h2>Arsip Perjalanan</h2>
-        <p>Pilih hari untuk melihat dokumen perjalanan.</p>
+        <h2>Lalaran harian</h2>
+        <p>pilih untuk memulai lalaran</p>
         <div class="rule"></div>
       </div>
       <div class="pdf-buttons" id="pdfButtons"></div>
@@ -471,7 +471,7 @@ h1 .dot { color: var(--accent); }
 
     <section class="viewer-section" id="viewer">
       <div class="viewer-header">
-        <div class="viewer-title" id="viewerTitle">Dokumen Perjalanan</div>
+        <div class="viewer-title" id="viewerTitle">Lalaran harian</div>
         <div class="auto-bar" id="autoBar" aria-hidden="true"></div>
       </div>
       <div id="pdfStatus" class="pdf-status" role="status" aria-live="polite"></div>
@@ -687,7 +687,7 @@ h1 .dot { color: var(--accent); }
     a.target = '_blank';
     a.rel = 'noopener';
 
-    a.setAttribute('aria-label', 'Dokumen ' + doc.name);
+    a.setAttribute('aria-label', 'Lalaran hari ' + doc.name);
 
     var icon = document.createElement('span');
     icon.className = 'pdf-icon';
@@ -816,7 +816,7 @@ h1 .dot { color: var(--accent); }
     for (var i = 0; i < all.length; i++) all[i].classList.remove('active');
     btn.classList.add('active');
 
-    viewerTitle.textContent = 'Dokumen ' + doc.name;
+    viewerTitle.textContent = 'Lalaran hari ' + doc.name;
     viewer.classList.remove('closing');
 
     cleanup();
