@@ -218,9 +218,35 @@ h1 .dot { color: var(--accent); }
   background: var(--accent2);
   opacity: .7;
 }
+.q-label { position: relative; font-size: 11px; font-weight: 700; letter-spacing: 4px; color: var(--accent2); margin-bottom: 14px; padding-left: 4px; }
+.quote blockquote { text-wrap: balance; }
+.quote .w { display: inline-block; }
 .q-author { font-size: 16px; font-weight: 700; color: var(--accent); letter-spacing: .3px; line-height: 1.7; }
 .q-author .ar { font-family: "Amiri", "Traditional Arabic", "Noto Naskh Arabic", var(--serif); font-size: 19px; font-weight: 400; margin-inline-start: 6px; display: inline-block; vertical-align: middle; line-height: 1.4; }
 .q-source { font-size: 12.5px; color: var(--text2); letter-spacing: .4px; line-height: 1.6; }
+
+/* Animasi quote: hanya opacity + transform (ringan untuk HP) */
+@media (prefers-reduced-motion: no-preference) {
+  .js .quote .w { opacity: 0; transform: translateY(14px); }
+  .js .quote .q-label { opacity: 0; transform: translateY(-8px); }
+  .js .quote .quote-mark { opacity: 0; }
+  .js .quote figcaption { opacity: 0; transform: translateY(10px); }
+  .js .quote::before { transform: translateX(-50%) scaleX(0); }
+
+  .js .quote.in::before { transform: translateX(-50%) scaleX(1); transition: transform .9s .1s cubic-bezier(.2,.8,.2,1); }
+  .js .quote.in .quote-mark { opacity: .2; transition: opacity 1s .1s ease; }
+  .js .quote.in .q-label { opacity: 1; transform: none; transition: opacity .6s .15s ease, transform .6s .15s cubic-bezier(.2,.8,.2,1); }
+  .js .quote.in .w {
+    opacity: 1; transform: none;
+    transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1);
+    transition-delay: calc(.4s + var(--w) * 70ms);
+  }
+  .js .quote.in figcaption {
+    opacity: 1; transform: none;
+    transition: opacity .7s ease, transform .7s cubic-bezier(.2,.8,.2,1);
+    transition-delay: calc(.7s + var(--n, 12) * 70ms);
+  }
+}
 
 /* ===== PESAN TELAT ===== */
 .late {
@@ -438,7 +464,8 @@ h1 .dot { color: var(--accent); }
 
       <figure class="quote reveal-q">
         <span class="quote-mark" aria-hidden="true">&ldquo;</span>
-        <blockquote>Kabeh wong sukses iku tepat waktu, tepat waktu teng pundi-pundi dade'no kemulyaan</blockquote>
+        <div class="q-label">TEPAT WAKTU</div>
+        <blockquote>Kabeh wong sukses iku tepat waktu, Tepat waktu teng pundi-pundi dade'no kemulyaan</blockquote>
         <figcaption>
           <span class="q-author">Syakhuna Muhammad Najih <span class="ar" lang="ar" dir="rtl">حفظه الله تعالى</span></span>
           <span class="q-source">Disampaikan di acara Maulidiyah Pondok Pesantren Al-Anwar&nbsp;1<br>Malam Selasa, 9 Robi'ul Awal 1447 H</span>
@@ -879,6 +906,31 @@ h1 .dot { color: var(--accent); }
     for (var i = 0; i < all.length; i++) all[i].classList.remove('active');
   }
 
+  /* ===== ANIMASI QUOTE: kata muncul satu per satu ===== */
+  (function () {
+    var q = document.querySelector('.quote');
+    var bq = q && q.querySelector('blockquote');
+    if (!bq) return;
+    var words = bq.textContent.trim().split(/\s+/);
+    bq.textContent = '';
+    words.forEach(function (w, i) {
+      var sp = document.createElement('span');
+      sp.className = 'w';
+      sp.style.setProperty('--w', i);
+      sp.textContent = w;
+      bq.appendChild(sp);
+      if (i < words.length - 1) bq.appendChild(document.createTextNode(' '));
+    });
+    q.style.setProperty('--n', words.length);
+    if ('IntersectionObserver' in window) {
+      var qo = new IntersectionObserver(function (en) {
+        if (en[0].isIntersecting) { q.classList.add('in'); qo.disconnect(); }
+      }, { threshold: 0.2 });
+      qo.observe(q);
+    } else {
+      q.classList.add('in');
+    }
+  })();
 })();
 </script>
 
